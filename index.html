@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>적합 판정 | Compatibility Verdict</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+    }
+
+    form {
+      width: min(100%, 320px);
+      display: grid;
+      gap: 14px;
+      text-align: center;
+    }
+
+    label { font-size: 22px; font-weight: 600; }
+
+    input, button {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      border: 1px solid #626262;
+      border-radius: 6px;
+      background: #0e0e0e;
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    button { background: #202020; }
+    input:focus-visible, button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    #status {
+      min-height: 1.5em;
+      margin: 0;
+      color: #ccc;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <form id="name-form">
+      <label for="player-name">이름을 입력하세요</label>
+      <input id="player-name" type="text" maxlength="20"
+             autocomplete="off" required>
+      <button type="submit">확인</button>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+
+  <script>
+    const form = document.querySelector("#name-form");
+    const input = document.querySelector("#player-name");
+    const status = document.querySelector("#status");
+    const key = "compatibility-verdict-player-name";
+
+    try {
+      input.value = localStorage.getItem(key) || "";
+    } catch {
+      // 브라우저에서 저장을 막아도 입력 화면은 열립니다.
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = input.value.trim();
+
+      if (!name) {
+        status.textContent = "이름을 입력해 주세요.";
+        input.focus();
+        return;
+      }
+
+      try {
+        localStorage.setItem(key, name);
+        input.value = name;
+        input.blur();
+        status.textContent = "이름이 저장되었어요.";
+      } catch {
+        status.textContent = "이 브라우저에서는 이름을 저장할 수 없어요.";
+      }
+    });
+  </script>
+</body>
+</html>
